@@ -3,6 +3,7 @@ from pathlib import Path
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv
 from core.settings.jazzmin import JAZZMIN_SETTINGS
+from celery.schedules import crontab
 
 load_dotenv()
 
@@ -178,5 +179,37 @@ CKEDITOR_5_CONFIGS = {
     },
     'minimal': {
         'toolbar': ['bold', 'italic', 'link'],
+    },
+}
+
+
+
+
+# Указываем модель пользователя
+AUTH_USER_MODEL = 'testapp.User'
+
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# ==========================================
+# CELERY CONFIGURATION
+# ==========================================
+CELERY_BROKER_URL = "redis://127.0.0.1:6379/0"
+CELERY_RESULT_BACKEND = "redis://127.0.0.1:6379/2"
+
+# Совместимость со старыми версиями Redis на Windows
+CELERY_REDIS_BACKEND_USE_RESP2 = True
+CELERY_REDIS_BROKER_USE_RESP2 = True
+
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
+CELERY_TIMEZONE = "Asia/Bishkek"
+
+# Задачи по расписанию
+CELERY_BEAT_SCHEDULE = {
+    "send-daily-teacher-analytics-at-8am": {
+        "task": "apps.testapp.tasks.send_daily_teacher_analytics",
+        "schedule": crontab(hour=8, minute=0),  # Каждый день в 08:00
     },
 }
